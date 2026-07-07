@@ -1,0 +1,525 @@
+<?php
+	include("includes/user.php");
+	
+	//sql status alers variables
+	$adding_item_status = "none";
+	$delete_item_status = "none";
+	$recover_item_status = "none";
+	$edit_item_status = "none";
+	
+	if(!isset($_SESSION['item_invoice'])){
+		$_SESSION['item_invoice'] = date("idyhms");
+	}
+	//setting value if barcode session is not available
+	if(!isset($_SESSION['read_barcode_session'])){
+		$_SESSION['read_barcode_session'] = "none";
+	}
+	
+	if(!isset($_SESSION['msqli_query'])){
+		$_SESSION['msqli_query'] = "select * from stock ORDER BY item_count DESC LIMIT 30";
+	}
+						
+?>
+<!DOCTYPE html>
+<html lang="en">
+
+<!-- Mirrored from seantheme.com/hud/layout_collapsed_sidebar.html by HTTrack Website Copier/3.x [XR&CO'2014], Fri, 02 Dec 2022 11:17:36 GMT -->
+
+<head>
+	<meta charset="utf-8" />
+	<title>HUD | Modal & Notifications</title>
+	<meta content="width=device-width, initial-scale=1" name="viewport" />
+	<meta content="" name="description" />
+	<meta content="" name="author" />
+	<link href="assets/css/vendor.min.css" rel="stylesheet" />
+	<link href="assets/css/app.min.css" rel="stylesheet" />
+	
+	<!-- Custom Fonts -->
+    <link href="assets/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+	
+	<script src="assets/js/jquery-2.1.4.min.js"></script>
+    <script src="assets/js/jquery-1.10.2.min.js"></script>
+    
+    <!-- input field text format-->
+    <script src="./cleave.js-master/dist/cleave.min.js"></script>
+	<script src="./cleave.js-master/dist/addons/cleave-phone.i18n.js"></script>
+    
+    <!-- input field format-->
+		<script type="text/javascript">
+		
+			//modal loading function
+        	function load_modal_alert(selectedModalAlert){
+			    $(document).ready(function(){
+			    
+			        $(selectedModalAlert).modal('show');
+			    });
+			}
+			//load_modal_alert('#myModalClearShoppingBasket');
+		
+			
+			
+			//number thousand format
+			function format_money_input(x){
+				//alert("noooo");
+				var cleave = new Cleave(x, {
+				    numeral: true,
+				    numeralThousandsGroupStyle: 'thousand'
+				});
+			}
+			//date format
+			function format_date(x){
+				//alert("noooo");
+				var cleave = new Cleave(x, {
+				    date: true,
+				    delimiter: '-',
+				    datePattern: ['Y', 'm', 'd']
+				});
+			}
+			
+			//number thousand format
+			function format_money_input_2(x){
+				//alert("noooo");
+				var cleave = new Cleave(x, {
+				    numeral: true,
+				    numeralThousandsGroupStyle: 'thousand'
+				});
+			}
+			
+			//setting search product buttun active after every modal
+			function setSearchfieldActive(e){
+				
+				if($('#myModalChange').is(':visible')){
+					//alert('Modal not visible');
+					
+					//getting pressed key
+						var pressedKeyCode = e.keyCode;
+	    				window.alert("The key code is: " + e.keyCode);
+	    				if(pressedKeyCode == 13){
+	    					//var location = "cash_sales_panel.php";
+	    					printDiv('re_print_slip');
+	    					location.reload();
+	    				}else if(pressedKeyCode == 110){
+	    					location.reload();
+	    				}
+				}
+
+			}
+			//calling the function setSearchfieldActive
+			document.onkeypress = setSearchfieldActive;
+
+			
+		</script>
+		<script type="text/javascript">
+			function printDiv(divName){
+								
+			     var printContents = document.getElementById(divName).innerHTML;
+			     var originalContents = document.body.innerHTML;
+			     document.body.innerHTML = printContents;
+			     window.print();
+			     document.body.innerHTML = originalContents;
+			     
+			     location.reload();
+			}
+		</script>
+
+</head>
+
+<body>
+
+<div id="app" class="app app-sidebar-collapsed">
+		
+	<!-- mai menu-->
+	<?php 
+		include("system_menu.php");
+	?>
+
+	<div id="content" class="app-content">
+		
+		<div class="card mb-3">
+			<div class="card-body">
+				<h1 class="page-header text-center">STOCK LEVEL</h1>
+				<hr class="mb-4" />
+				<table style="width:100%;">
+					<tbody>
+						<tr>
+							<th>
+								<div class="btn-group-sm text-lg-start col-12">
+									<input type="text" placeholder="Filter Item" id="filterTableInput" class="form-control" style="height:30px; width:60%">
+								</div>
+							</th>
+							<th>
+								<form method="post">
+	                				<div class="form-group input-group col-md-5 form-inline pull-right">
+			                            <input type="text" id="read_category" name="search_category" class="form-control" placeholder="Search product by category">
+			                            <span class="input-group-btn form-inline">
+			                                <button class="btn btn-success" type="submit" name="search_item_category"><i class="fa fa-search"></i></button>
+			                            </span>
+			                        </div>
+			                        <?php
+			                        	
+			                        	if(isset($_POST['search_item_category'])){
+			                        		//connecting to database
+												$connecting_object = new MysqlConnect();
+												$db = $connecting_object->connect();
+												if($db === false){
+											
+													die("ERROR: Could not connect. " . mysqli_connect_error());
+											
+												}
+	
+			                        		$searching_for = mysqli_real_escape_string($db,$_POST['search_category']);
+			                        		
+			                        		$_SESSION['item_category'] = $searching_for;
+			                        		
+			                        		$_SESSION['msqli_query'] = "SELECT * FROM stock WHERE item_category = '$searching_for' ORDER BY item_count DESC LIMIT 200";
+			                        								                        		
+			                        		mysqli_close($db);
+			                        	}
+			                        ?>
+	                			</form>
+	
+							</th>
+							<th>
+								<div class="btn-group-sm text-lg-end col-12" style="float:right;">			                                        
+					                <button type="button" name="print_button" class="btn btn-sm btn-info" onclick="printDiv('print-me');">
+					                    Print <i class="fa fa-print"></i>
+					                </button>
+					                
+					                <button type="button" class="btn btn-success btn-sm dropdown-toggle" onclick="tableToExcel('dataTables-example', 'Sales Report');">
+					                    <i class="fa fa-file-excel"></i> EXCEL
+					                </button>
+					            </div>
+							</th>
+						</tr>
+					</tbody>
+				</table>
+
+				
+			</div>
+			<div class="card-arrow">
+				<div class="card-arrow-top-left">
+				</div>
+				<div class="card-arrow-top-right">
+				</div>
+				<div class="card-arrow-bottom-left">
+				</div>
+				<div class="card-arrow-bottom-right">
+				</div>
+			</div>
+		</div>
+		<div class="clearfix"></div>
+		<div class=" " id="print-me">
+	
+			<table class="table table-hover table-condensed" id="dataTables-example">
+            	<thead>
+            		<tr class="bg-primary">
+            			<th>Item Name</th>
+            			<th>Category</th>
+            			<th class="text-center">Total</th>
+            			<th class="text-center">Cost Price</th>
+            			<th class="text-center">Selling Price</th>
+            			<th class="text-center">Barcode</th>
+            		</tr>
+            	</thead>
+            	<tbody>
+            		<?php
+            			//connecting to database
+					    	$connecting_object = new MysqlConnect();
+							$db = $connecting_object->connect();
+							if($db === false){
+					
+								die("ERROR: Could not connect. " . mysqli_connect_error());
+						
+							}
+						$sql = $_SESSION['msqli_query'];
+						
+						$count = 0;
+					
+						if($result = mysqli_query($db, $sql)){
+					
+							if(mysqli_num_rows($result)){
+							
+								while($row = mysqli_fetch_array($result)){
+									$selected_item_category = $row['item_category'];		
+									$selected_item_name = $row['item_name'];
+									$selected_item_package_quantity = $row['item_package_quantity'];
+									$selected_item_quantity_per_package = $row['item_quantity_per_package'];
+									$selected_item_quantity_reminder = $row['item_quantity_reminder'];
+									$selected_item_available = $row['item_available'];
+									$selected_item_available_previous = $row['item_available_previous'];
+									$selected_item_item_sales_cout = $row['item_sales_cout'];
+									$selected_item_price = $row['item_price'];
+									$selected_item_sales_price = $row['item_sales_price'];
+									$selected_item_previous_selling_price = $row['item_previous_selling_price'];
+									$selected_item_price_predicted = $row['item_price_predicted'];
+									$selected_item_stock_price = $row['item_stock_price'];
+									$selected_item_cost_price = $row['item_cost_price'];
+									$selected_item_unit_cost_price = $row['item_unit_cost_price'];
+									$selected_item_previous_cost_price = $row['item_previous_cost_price'];
+									$selected_item_previous_unit_cost_price = $row['item_previous_unit_cost_price'];
+									$selected_item_barcode = $row['item_barcode'];
+									$selected_item_recorder = $row['item_recorder'];
+									$selected_item_reg_date = $row['item_reg_date'];
+									$selected_item_expiry_date = $row['item_expiry_date'];
+									$selected_item_status = $row['item_status']; 
+									$selected_item_tax = $row['item_tax'];
+									$selected_item_count = $row['item_count'];
+									
+									//initialising merged item value
+									$selected_bonded_item = 0;
+									$selected_sub_barcode = "none";
+									$selected_sub_count = 0;
+									
+									$btn_color = "btn btn-success";
+									$btn_icon = "glyphicon glyphicon-ok";
+									
+									if($selected_item_status == "Deleted"){
+										$btn_color = "btn btn-danger";
+										$btn_icon = "glyphicon glyphicon-remove";	
+									}
+									
+									//selecting recording user
+									if($db === false){
+
+										die("ERROR: Could not connect. " . mysqli_connect_error());
+								
+									}
+									$sql_recorder = "select * from users where user_count = '$selected_item_recorder'";
+									
+									if($result_recorder = mysqli_query($db, $sql_recorder)){
+								
+										if(mysqli_num_rows($result_recorder) > 0){
+										
+											if($row_recorder = mysqli_fetch_array($result_recorder)){
+												 		
+												$recorder_user_name = $row_recorder['name'];
+												$recorder_user_surname = $row_recorder['surname'];
+											}
+										}
+									}
+									
+									//selecting the merged item
+										//merging status variable
+										$merging_tatus_availble = "no";
+									if($db === false){
+										die("ERROR: Could not connect. " . mysqli_connect_error());
+									}
+									$sql_bonded = "select * from stock_merge where main_barcode = '$selected_item_barcode'";
+									
+									if($result_bonded = mysqli_query($db, $sql_bonded)){
+								
+										if(mysqli_num_rows($result_bonded) > 0){
+										
+											if($row_bonded = mysqli_fetch_array($result_bonded)){
+												 
+												$selected_main_barcode = $row_bonded['main_barcode'];
+												$selected_sub_barcode = $row_bonded['sub_barcode'];
+												$selected_sub_count = $row_bonded['sub_count'];
+												$selected_merge_count = $row_bonded['merge_count'];
+												
+												//selecting the merged item
+												if($db === false){
+													die("ERROR: Could not connect. " . mysqli_connect_error());
+												}
+												$sql_bonded_item = "select * from stock where item_barcode = '$selected_sub_barcode'";
+												
+												if($result_bonded_item = mysqli_query($db, $sql_bonded_item)){
+											
+													if(mysqli_num_rows($result_bonded_item) > 0){
+													
+														if($row_bonded_item = mysqli_fetch_array($result_bonded_item)){
+															
+															$selected_bonded_item = $row_bonded_item['item_available'];
+															$selected_item_available = $selected_item_available + ($selected_bonded_item * $selected_sub_count);
+															$merging_tatus_availble = "yes";
+														}
+													}
+												}//end of merged item
+
+											}
+										}
+									}
+									
+									//calculating prifit $selected_item_cost_price, $selected_item_price
+									$entered_total_item_was = $selected_item_quantity_reminder;
+									
+									if($entered_total_item_was == 0){
+										$item_profit_single = 0;
+										$item_cost_price_per_single = 0;
+									}else if($entered_total_item_was != 0){
+										$item_profit_single = $selected_item_price - ($selected_item_cost_price / $entered_total_item_was);
+										$item_cost_price_per_single = $selected_item_cost_price / $entered_total_item_was;
+									}
+									
+									$item_profit_total = ($selected_item_price * $entered_total_item_was) - $selected_item_cost_price;
+									
+									$count = $count + 1;
+            		?>	                            	
+            		<tr>
+            			<td><?php echo $selected_item_name;?></td>
+            			<td class="bg-info"> <?php echo $selected_item_category;?></td>            			
+            			<td><span class="pull-right"><?php echo number_format($selected_item_available,1);?></span></td>
+            			<td>M<span class="pull-right"><?php echo number_format($selected_item_cost_price,2);?></span></td>
+            			<td>M<span class="pull-right"><?php echo number_format($selected_item_price,2);?></span></td>
+		            	<td><span class="pull-right"><?php echo $selected_item_barcode;?></span></td>
+            		</tr>
+            		<?php	
+            		    		
+								}
+            				}
+            			}
+            			mysqli_close($db);
+            		?>
+            	</tbody>
+            </table>
+			
+		</div>
+	</div>
+	<a class="btn-scroll-top fade" data-toggle="scroll-to-top" href="#">
+	<i class="fa fa-arrow-up"></i></a>
+	</div>
+	<!--jquery js for outo-complete search-->
+	<?php
+	   //include('session.php');
+		
+		//connecting to database
+			$connecting_object = new MysqlConnect();
+			$db = $connecting_object->connect();
+			if($db === false){
+		
+				die("ERROR: Could not connect. " . mysqli_connect_error());
+		
+			}
+			
+		$sql = "select * from stock";
+	
+		if($result = mysqli_query($db, $sql)){
+	
+			if(mysqli_num_rows($result) > 0){
+			
+				while($row = mysqli_fetch_array($result)){
+					
+					$selected_item_category = $row['item_category'];
+					$selected_item_name = $row['item_name'];
+					$selected_item_barcode = $row['item_barcode'];
+					
+					$item_array[] = $selected_item_name;
+					$item_array[] = $selected_item_category;
+					$item_array[] = $selected_item_barcode;
+					//echo json_encode($item_array);
+				}
+			}
+		}
+		
+		$sql = "SELECT * FROM stock_category ";
+		
+		$count =0;
+	
+		if($result = mysqli_query($db, $sql)){
+	
+			if(mysqli_num_rows($result) > 0){
+			
+				while($row = mysqli_fetch_array($result)){
+					
+					$selected_item_category = $row['category_name'];
+					
+					$item_category_array[] = $selected_item_category;
+					//echo json_encode($item_array);
+				}
+			}
+		}
+
+		mysqli_close($db);
+	        	   
+	?>
+	<!-- item search outo complete search-->
+        <script src="assets/js/jquery-ui.js"></script>
+        <script type="text/javascript">
+			/*var availableTags = <?php echo json_encode($item_array);?>;
+			$( "#read_category" ).autocomplete({
+				source: availableTags
+			});*/
+			
+			
+		$("#read_category").autocomplete({ 
+		    source: function(request, response) {
+		        var results = $.ui.autocomplete.filter(<?php echo json_encode($item_category_array);?>, request.term);        
+		        response(results.slice(0, 10));
+		    }
+		});
+		</script>
+
+
+	<script type="text/javascript">
+
+			$(document).ready(function(){
+			  $("#filterTableInput").on("keyup", function() {
+			    var value = $(this).val().toLowerCase();
+			    $("#dataTables-example tbody tr").filter(function() {
+			      $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+			    });
+			  });
+			});
+
+			if(window.history.replaceState){
+        		window.history.replaceState(null, null, window.location.href);
+        	}
+        	
+        	 //new export to excel
+		        var tableToExcel = (function () {
+	            var uri = 'data:application/vnd.ms-excel;base64,'
+	                , template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>{worksheet}</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body><table>{table}</table></body></html>'
+	                , base64 = function (s) { return window.btoa(unescape(encodeURIComponent(s))) }
+	                , format = function (s, c) { return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; }) }
+	            return function (table, name) {
+	                if (!table.nodeType) table = document.getElementById(table)
+	                var ctx = { worksheet: name || 'Worksheet', table: table.innerHTML }
+	                window.location.href = uri + base64(format(template, ctx))
+	            }
+	        })()
+	</script>
+	
+	
+	<!-- jQuery -->
+        <script src="assets/js/jquery.min.js"></script>
+
+	<script type="text/javascript">
+		if(window.history.replaceState){
+    		window.history.replaceState(null, null, window.location.href);
+    	}
+	</script>
+	
+	<script type="text/javascript" src="./cleave.js-master/test/browser/credit-card.js"></script>
+	<script type="text/javascript" src="./cleave.js-master/test/browser/phone.js"></script>
+	<script type="text/javascript" src="./cleave.js-master/test/browser/date.js"></script>
+	<script type="text/javascript" src="./cleave.js-master/test/browser/time.js"></script>
+	<script type="text/javascript" src="./cleave.js-master/test/browser/numeral.js"></script>
+	<script type="text/javascript" src="./cleave.js-master/test/browser/numeral_2.js"></script>
+	<script type="text/javascript" src="./cleave.js-master/test/browser/custom.js"></script>
+	
+	<script>
+	    mocha.run();
+	</script>
+
+
+	<script data-cfasync="false" src="../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+	<script src="assets/js/vendor.min.js" type="0abe6bce9ce781ebaf92e0cd-text/javascript"></script>
+	<script src="assets/js/app.min.js" type="0abe6bce9ce781ebaf92e0cd-text/javascript"></script>
+	<script src="assets/plugins/@highlightjs/cdn-assets/highlight.min.js" type="0abe6bce9ce781ebaf92e0cd-text/javascript"></script>
+	<script src="assets/js/demo/highlightjs.demo.js" type="0abe6bce9ce781ebaf92e0cd-text/javascript"></script>
+	<script type="0abe6bce9ce781ebaf92e0cd-text/javascript">
+		  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+		  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+		  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+		  })(window,document,'script','../../www.google-analytics.com/analytics.js','ga');
+	
+		  ga('create', 'UA-53034621-1', 'auto');
+		  ga('send', 'pageview');
+	
+		</script>
+	<script data-cf-settings="0abe6bce9ce781ebaf92e0cd-|49" defer src="../cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js"></script>
+
+</body>
+<!-- Mirrored from seantheme.com/hud/layout_collapsed_sidebar.html by HTTrack Website Copier/3.x [XR&CO'2014], Fri, 02 Dec 2022 11:17:36 GMT -->
+
+</html>

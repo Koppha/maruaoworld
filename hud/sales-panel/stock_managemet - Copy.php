@@ -1,0 +1,1268 @@
+<?php
+	include("includes/user.php");
+	
+	//sql status alers variables
+	$adding_item_status = "none";
+	$delete_item_status = "none";
+	$recover_item_status = "none";
+	$edit_item_status = "none";
+	
+	if(!isset($_SESSION['item_invoice'])){
+		$_SESSION['item_invoice'] = date("idyhms");
+	}
+	//setting value if barcode session is not available
+	if(!isset($_SESSION['read_barcode_session'])){
+		$_SESSION['read_barcode_session'] = "none";
+	}
+	
+	if(!isset($_SESSION['msqli_query'])){
+		$_SESSION['msqli_query'] = "select * from stock ORDER BY item_count DESC LIMIT 30";
+	}
+						
+	//load addig new product modal			                	
+	if(isset($_POST['read_barcode']) || isset($_POST['load_modal_stock_button'])){
+		
+		if($_POST['read_barcode'] != "" || $_POST['read_barcode'] != null){
+		
+			//connecting to database
+				$connecting_object = new MysqlConnect();
+				$db = $connecting_object->connect();
+				if($db === false){
+			
+					die("ERROR: Could not connect. " . mysqli_connect_error());
+			
+				}
+
+    		$get_barcode = mysqli_real_escape_string($db,$_POST['read_barcode']);
+    		
+    		$_SESSION['read_barcode_session'] = $get_barcode;
+    		echo "<script type='text/javascript'>load_modal_alert('#myModalClearShoppingBasket');load_modal_stock();</script>";
+    		mysqli_close($db);
+		}						                		
+	}
+	
+	//echo "<script type='text/javascript'>load_modal_stock();</script>";
+?>
+<!DOCTYPE html>
+<html lang="en">
+
+<!-- Mirrored from seantheme.com/hud/layout_collapsed_sidebar.html by HTTrack Website Copier/3.x [XR&CO'2014], Fri, 02 Dec 2022 11:17:36 GMT -->
+
+<head>
+	<meta charset="utf-8" />
+	<title>HUD | Modal & Notifications</title>
+	<meta content="width=device-width, initial-scale=1" name="viewport" />
+	<meta content="" name="description" />
+	<meta content="" name="author" />
+	<link href="assets/css/vendor.min.css" rel="stylesheet" />
+	<link href="assets/css/app.min.css" rel="stylesheet" />
+	
+	<script src="assets/js/bootstrap.min.js"></script>
+	
+	<!-- Custom Fonts -->
+    <link href="assets/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+    
+    <link rel="stylesheet" href="assets/css/jquery-ui.css">
+    
+    
+	
+	<script src="assets/js/jquery-2.1.4.min.js"></script>
+    <script src="assets/js/jquery-1.10.2.min.js"></script>
+    
+    <!-- input field text format-->
+    <script src="./cleave.js-master/dist/cleave.min.js"></script>
+	<script src="./cleave.js-master/dist/addons/cleave-phone.i18n.js"></script>
+    
+    <!-- input field format-->
+		<script type="text/javascript">
+		
+			//modal loading function
+        	function load_modal_alert(selectedModalAlert){
+			    $(document).ready(function(){
+			    
+			        $(selectedModalAlert).modal('show');
+			    });
+			}
+			
+			//load_modal_alert('#myModal');
+
+					
+			//number thousand format
+			function format_money_input(x){
+				//alert("noooo");
+				var cleave = new Cleave(x, {
+				    numeral: true,
+				    numeralThousandsGroupStyle: 'thousand'
+				});
+			}
+			//date format
+			function format_date(x){
+				//alert("noooo");
+				var cleave = new Cleave(x, {
+				    date: true,
+				    delimiter: '-',
+				    datePattern: ['Y', 'm', 'd']
+				});
+			}
+			
+			//number thousand format
+			function format_money_input_2(x){
+				//alert("noooo");
+				var cleave = new Cleave(x, {
+				    numeral: true,
+				    numeralThousandsGroupStyle: 'thousand'
+				});
+			}
+			
+			function load_modal_stock(){
+			    $(document).ready(function(){
+	
+			        $("#myModal").modal('show');
+			
+			    });
+			}
+			
+		</script>
+		<script type="text/javascript">
+			function printDiv(divName){
+								
+			     var printContents = document.getElementById(divName).innerHTML;
+			     var originalContents = document.body.innerHTML;
+			     document.body.innerHTML = printContents;
+			     window.print();
+			     document.body.innerHTML = originalContents;
+			     
+			     location.reload();
+			}
+		</script>
+
+</head>
+
+<body>
+
+<div id="app" class="app app-sidebar-collapsed">
+	<div id="header" class="app-header">
+		<div class="desktop-toggler">
+			<button class="menu-toggler" data-dismiss-class="app-sidebar-toggled" data-toggle-class="app-sidebar-collapsed" data-toggle-target=".app" type="button">
+				<span class="bar"></span><span class="bar"></span><span class="bar">
+				</span>
+			</button>
+		</div>
+		<div class="mobile-toggler">
+			<button class="menu-toggler" data-toggle-class="app-sidebar-mobile-toggled" data-toggle-target=".app" type="button">
+				<span class="bar"></span><span class="bar"></span><span class="bar">
+				</span>
+			</button>
+		</div>
+		<div class="brand">
+			<a class="brand-logo" href="index-2.html"><span class="brand-img">
+				<span class="brand-img-text text-theme">TZ</span> </span>
+				<span class="brand-text">PRIME-TECH</span> 
+			</a>
+		</div>
+		
+		
+		<div class="menu">
+			<div class="menu-item dropdown">
+				<a class="menu-link" data-toggle-class="app-header-menu-search-toggled" data-toggle-target=".app" href="#">
+					<div class="menu-icon">
+						<i class="bi bi-search nav-icon"></i>
+					</div>
+				</a>
+			</div>
+			<div class="menu-item dropdown dropdown-mobile-full">
+				<a class="menu-link" data-bs-display="static" data-bs-toggle="dropdown" href="#">
+					<div class="menu-icon">
+						<i class="bi bi-grid-3x3-gap nav-icon"></i>
+					</div>
+				</a>
+				<div class="dropdown-menu fade dropdown-menu-end w-300px text-center p-0 mt-1">
+					<div class="row row-grid gx-0">
+						<div class="col-4">
+							<a class="dropdown-item text-decoration-none p-3 bg-none" href="email_inbox.html">
+								<div class="position-relative">
+									<i class="bi bi-circle-fill position-absolute text-theme top-0 mt-n2 me-n2 fs-6px d-block text-center w-100"></i>
+									<i class="bi bi-envelope h2 opacity-5 d-block my-1"></i>
+								</div>
+								<div class="fw-500 fs-10px text-white">
+									INBOX
+								</div>
+							</a>
+						</div>
+						<div class="col-4">
+							<a class="dropdown-item text-decoration-none p-3 bg-none" href="pos_customer_order.html" target="_blank">
+								<div>
+									<i class="bi bi-hdd-network h2 opacity-5 d-block my-1"></i>
+								</div>
+								<div class="fw-500 fs-10px text-white">
+									POS SYSTEM
+								</div>
+							</a>
+						</div>
+						<div class="col-4">
+							<a class="dropdown-item text-decoration-none p-3 bg-none" href="calendar.html">
+								<div>
+									<i class="bi bi-calendar4 h2 opacity-5 d-block my-1"></i>
+								</div>
+								<div class="fw-500 fs-10px text-white">
+									CALENDAR
+								</div>
+							</a>
+						</div>
+					</div>
+					
+					<div class="row row-grid gx-0">
+						<div class="col-4">
+							<a class="dropdown-item text-decoration-none p-3 bg-none" href="helper.html">
+								<div>
+									<i class="bi bi-terminal h2 opacity-5 d-block my-1"></i>
+								</div>
+								<div class="fw-500 fs-10px text-white">
+									HELPER
+								</div>
+							</a>
+						</div>
+						<div class="col-4">
+							<a class="dropdown-item text-decoration-none p-3 bg-none" href="settings.html">
+								<div class="position-relative">
+									<i class="bi bi-circle-fill position-absolute text-theme top-0 mt-n2 me-n2 fs-6px d-block text-center w-100"></i>
+									<i class="bi bi-sliders h2 opacity-5 d-block my-1"></i>
+								</div>
+								<div class="fw-500 fs-10px text-white">
+									SETTINGS
+								</div>
+							</a>
+						</div>
+						<div class="col-4">
+							<a class="dropdown-item text-decoration-none p-3 bg-none" href="widgets.html">
+								<div>
+									<i class="bi bi-collection-play h2 opacity-5 d-block my-1"></i>
+								</div>
+								<div class="fw-500 fs-10px text-white">
+									WIDGETS
+								</div>
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+			
+			<div class="menu-item dropdown dropdown-mobile-full">
+				<a class="menu-link" data-bs-display="static" data-bs-toggle="dropdown" href="#">
+					<div class="menu-icon">
+						<i class="bi bi-bell nav-icon"></i>
+					</div>
+					<div class="menu-badge bg-theme">
+					</div>
+				</a>
+				<div class="dropdown-menu dropdown-menu-end mt-1 w-300px fs-11px pt-1">
+					<h6 class="dropdown-header fs-10px mb-1">NOTIFICATIONS</h6>
+					<div class="dropdown-divider mt-1"></div>
+					<a class="d-flex align-items-center py-10px dropdown-item text-wrap" href="#">
+						<div class="fs-20px">
+							<i class="bi bi-bag text-theme"></i>
+						</div>
+						<div class="flex-1 flex-wrap ps-3">
+							<div class="mb-1 text-white">
+								NEW ORDER RECEIVED ($1,299)
+							</div>
+							<div class="small">
+								JUST NOW
+							</div>
+						</div>
+						<div class="ps-2 fs-16px">
+							<i class="bi bi-chevron-right"></i>
+						</div>
+					</a>
+					<a class="d-flex align-items-center py-10px dropdown-item text-wrap" href="#">
+						<div class="fs-20px w-20px">
+							<i class="bi bi-person-circle text-theme"></i>
+						</div>
+						<div class="flex-1 flex-wrap ps-3">
+							<div class="mb-1 text-white">
+								3 NEW ACCOUNT CREATED
+							</div>
+							<div class="small">
+								2 MINUTES AGO
+							</div>
+						</div>
+						<div class="ps-2 fs-16px">
+							<i class="bi bi-chevron-right"></i>
+						</div>
+					</a>
+					<a class="d-flex align-items-center py-10px dropdown-item text-wrap" href="#">
+						<div class="fs-20px w-20px">
+							<i class="bi bi-gear text-theme"></i>
+						</div>
+						<div class="flex-1 flex-wrap ps-3">
+							<div class="mb-1 text-white">
+								SETUP COMPLETED
+							</div>
+							<div class="small">
+								3 MINUTES AGO
+							</div>
+						</div>
+						<div class="ps-2 fs-16px">
+							<i class="bi bi-chevron-right"></i>
+						</div>
+					</a>
+					<a class="d-flex align-items-center py-10px dropdown-item text-wrap" href="#">
+						<div class="fs-20px w-20px">
+							<i class="bi bi-grid text-theme"></i>
+						</div>
+						<div class="flex-1 flex-wrap ps-3">
+							<div class="mb-1 text-white">
+								WIDGET INSTALLATION DONE
+							</div>
+							<div class="small">
+								5 MINUTES AGO
+							</div>
+						</div>
+						<div class="ps-2 fs-16px">
+							<i class="bi bi-chevron-right"></i>
+						</div>
+					</a>
+					<a class="d-flex align-items-center py-10px dropdown-item text-wrap" href="#">
+						<div class="fs-20px w-20px">
+							<i class="bi bi-credit-card text-theme"></i>
+						</div>
+						<div class="flex-1 flex-wrap ps-3">
+							<div class="mb-1 text-white">
+								PAYMENT METHOD ENABLED
+							</div>
+							<div class="small">
+								10 MINUTES AGO
+							</div>
+						</div>
+						<div class="ps-2 fs-16px">
+							<i class="bi bi-chevron-right"></i>
+						</div>
+					</a>
+					
+					<hr class="bg-white-transparent-5 mb-0 mt-2" />
+					<div class="py-10px mb-n2 text-center">
+						<a class="text-decoration-none fw-bold" href="#">SEE ALL</a>
+					</div>
+				</div>
+			</div>
+			
+			<div class="menu-item dropdown dropdown-mobile-full">
+				<a class="menu-link" data-bs-display="static" data-bs-toggle="dropdown" href="#">
+					<div class="menu-img online">
+						<img alt="Profile" height="60" src="assets/img/user/profile.jpg" />
+					</div>
+					<div class="menu-text d-sm-block d-none">
+						<span class="__cf_email__">
+							<?php echo $user_name." ".$user_surname;?>
+						</span>
+					</div>
+				</a>
+				<div class="dropdown-menu dropdown-menu-end me-lg-3 fs-11px mt-1">
+					<a class="dropdown-item d-flex align-items-center" href="profile.html">
+						PROFILE
+						<i class="bi bi-person-circle ms-auto text-theme fs-16px my-n1"></i>
+					</a>
+					<a class="dropdown-item d-flex align-items-center" href="email_inbox.html">
+						INBOX
+						<i class="bi bi-envelope ms-auto text-theme fs-16px my-n1"></i>
+					</a>
+					<a class="dropdown-item d-flex align-items-center" href="calendar.html">
+						CALENDAR
+						<i class="bi bi-calendar ms-auto text-theme fs-16px my-n1"></i>
+					</a>
+					<a class="dropdown-item d-flex align-items-center" href="settings.html">
+						SETTINGS
+						<i class="bi bi-gear ms-auto text-theme fs-16px my-n1"></i>
+					</a>
+					<div class="dropdown-divider"></div>
+					<a class="dropdown-item d-flex align-items-center" href="includes/logout.php">
+						LOGOUT
+						<i class="bi bi-toggle-off ms-auto text-theme fs-16px my-n1"></i>
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<!-- mai menu-->
+	<div id="sidebar" class="app-sidebar">
+		<div class="app-sidebar-content" data-height="100%" data-scrollbar="true">
+			<div class="menu">
+				<div class="menu-header">
+					OPERATIONAL MENU
+				</div>
+				<div class="menu-item has-sub">
+					<a class="menu-link" href="#">
+						<span class="menu-icon"><i class="fa fa-computer"></i></span>
+						<span class="menu-text">POS SYSTEM</span>
+						<span class="menu-caret"><b class="caret"></b></span>
+					</a>
+					<div class="menu-submenu">
+						<div class="menu-item">
+							<a class="menu-link" href="pos_sales_panel.php">
+								<span class="menu-text">CASH SALES</span> 
+							</a>
+						</div>
+						<div class="menu-item">
+							<a class="menu-link" href="pos_refund_panel.php">
+								<span class="menu-text">SALES RETURNS</span> 
+							</a>
+						</div>
+						<div class="menu-item">
+							<a class="menu-link" href="pos_qoutation_panel.php">
+								<span class="menu-text">QOUTATION</span> 
+							</a>
+						</div>
+						<div class="menu-item">
+							<a class="menu-link" href="email_compose.html">
+								<span class="menu-text">CREDIT SALES</span> 
+							</a>
+						</div>
+						<div class="menu-item">
+							<a class="menu-link" href="email_detail.html">
+								<span class="menu-text">LAY-BUY</span> 
+							</a>
+						</div>
+					</div>
+				</div>
+
+				<div class="menu-item has-sub">
+					<a class="menu-link" href="#">
+						<span class="menu-icon"><i class="bi bi-bank2"></i></span>
+						<span class="menu-text">SALES SUMMARY</span>
+						<span class="menu-caret"><b class="caret"></b></span>
+					</a>
+					<div class="menu-submenu">
+						<div class="menu-item">
+							<a class="menu-link" href="sales_daily_sammary_30_days.php">
+								<span class="menu-text">DAILY</span> 
+							</a>
+						</div>
+						<div class="menu-item">
+							<a class="menu-link" href="sales_monthly_sammary.php">
+								<span class="menu-text">MONTHLY</span> 
+							</a>
+						</div>
+						<div class="menu-item">
+							<a class="menu-link" href="sales_daily_sammary_range.php">
+								<span class="menu-text">CUSTORM RANGE</span> 
+							</a>
+						</div>
+					</div>
+				</div>
+				<div class="menu-item">
+					<a class="menu-link" href="analytics.html">
+						<span class="menu-icon"><i class="bi bi-bar-chart"></i></span>
+						<span class="menu-text">STOCK LEVEL</span> 
+					</a>
+				</div>
+				
+				<div class="menu-header">
+					ADMIN MENU
+				</div>
+				<div class="menu-item has-sub">
+					<a class="menu-link" href="#">
+						<span class="menu-icon"><i class="fa fa-barcode"></i></span>
+						<span class="menu-text">MANAGE STOCK</span>
+						<span class="menu-caret"><b class="caret"></b></span>
+					</a>
+					<div class="menu-submenu">
+						<div class="menu-item">
+							<a class="menu-link" href="email_inbox.html">
+								<span class="menu-text">STOCK IN SHOP</span> 
+							</a>
+						</div>
+						<div class="menu-item">
+							<a class="menu-link" href="email_compose.html">
+								<span class="menu-text">STOCK CETEGORY</span> 
+							</a>
+						</div>
+						<div class="menu-item">
+							<a class="menu-link" href="email_detail.html">
+								<span class="menu-text">STOCK ON SALE</span> 
+							</a>
+						</div>
+						<div class="menu-item">
+							<a class="menu-link" href="email_detail.html">
+								<span class="menu-text">CREATE COMBO</span> 
+							</a>
+						</div>
+						<div class="menu-item">
+							<a class="menu-link" href="email_detail.html">
+								<span class="menu-text">STOCK COMBO</span> 
+							</a>
+						</div>
+					</div>
+				</div>
+				<div class="menu-item has-sub">
+					<a class="menu-link" href="#">
+						<span class="menu-icon"><i class="fa fa-truck"></i></span>
+						<span class="menu-text">PURCHASES</span>
+						<span class="menu-caret"><b class="caret"></b></span>
+					</a>
+					<div class="menu-submenu">
+						<div class="menu-item">
+							<a class="menu-link" href="email_inbox.html">
+								<span class="menu-text">ADD PURCHASES</span> 
+							</a>
+						</div>
+						<div class="menu-item">
+							<a class="menu-link" href="email_compose.html">
+								<span class="menu-text">MONTHLY</span> 
+							</a>
+						</div>
+						<div class="menu-item">
+							<a class="menu-link" href="email_detail.html">
+								<span class="menu-text">RANGE</span> 
+							</a>
+						</div>
+					</div>
+				</div>
+				<div class="menu-item has-sub">
+					<a class="menu-link" href="#">
+						<span class="menu-icon"><i class="fa fa-file-clipboard"></i></span>
+						<span class="menu-text">EXPENSES</span>
+						<span class="menu-caret"><b class="caret"></b></span>
+					</a>
+					<div class="menu-submenu">
+						<div class="menu-item">
+							<a class="menu-link" href="email_inbox.html">
+								<span class="menu-text">ADD EXPENSES</span> 
+							</a>
+						</div>
+						<div class="menu-item">
+							<a class="menu-link" href="email_compose.html">
+								<span class="menu-text">MONTHLY</span> 
+							</a>
+						</div>
+						<div class="menu-item">
+							<a class="menu-link" href="email_detail.html">
+								<span class="menu-text">RANGE</span> 
+							</a>
+						</div>
+					</div>
+				</div>
+				<div class="menu-item">
+					<a class="menu-link" href="widgets.html">
+						<span class="menu-icon"><i class="fa fa-scale-unbalanced"></i></span>
+						<span class="menu-text">PROFIT AND LOSS</span> 
+					</a>
+				</div>
+				<div class="menu-item has-sub">
+					<a class="menu-link" href="#">
+						<span class="menu-icon"><i class="fa fa-briefcase"></i></span>
+						<span class="menu-text">BALANCE SHEET</span>
+						<span class="menu-caret"><b class="caret"></b></span>
+					</a>
+					<div class="menu-submenu">
+						<div class="menu-item">
+							<a class="menu-link" href="email_inbox.html">
+								<span class="menu-text">ADD ASSETS</span> 
+							</a>
+						</div>
+						<div class="menu-item">
+							<a class="menu-link" href="email_compose.html">
+								<span class="menu-text">ADD LIABILITIES</span> 
+							</a>
+						</div>
+						<div class="menu-item">
+							<a class="menu-link" href="email_detail.html">
+								<span class="menu-text">BALANCE SHEET</span> 
+							</a>
+						</div>
+					</div>
+				</div>
+
+
+
+				
+				
+				
+				<div class="menu-divider"></div>
+				<div class="menu-header">
+					SYSTEM SETTINGS
+				</div>
+				
+				<div class="menu-item">
+					<a class="menu-link" href="profile.html">
+						<span class="menu-icon"><i class="bi bi-people"></i></span>
+						<span class="menu-text">USERS</span> 
+					</a>
+				</div>
+				<div class="menu-item has-sub">
+					<a class="menu-link" href="#">
+						<span class="menu-icon"><i class="bi bi-gear"></i></span>
+						<span class="menu-text">SYSTEM SETUP</span>
+						<span class="menu-caret"><b class="caret"></b></span>
+					</a>
+					<div class="menu-submenu">
+						<div class="menu-item">
+							<a class="menu-link" href="email_inbox.html">
+								<span class="menu-text">BUSINESS INFO</span> 
+							</a>
+						</div>
+						<div class="menu-item">
+							<a class="menu-link" href="email_compose.html">
+								<span class="menu-text">PAYEMENT METHOD</span> 
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="p-3 px-4 mt-auto">
+				<a class="btn d-block btn-outline-theme" href="documentation/index.html" target="_blank">
+					<i class="fa fa-question-circle me-2 ms-n2 opacity-5"></i> HELP
+				</a>
+			</div>
+		</div>
+	</div>
+	<button class="app-sidebar-mobile-backdrop" data-toggle-class="app-sidebar-mobile-toggled" data-toggle-target=".app">
+	</button>
+	<div id="content" class="app-content">
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	<!-- add product modal-->
+        	<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+                <br>
+                <br>
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                    	<form method="post" name="item_details">
+                    		<div class="modal-header">
+                                <h4 class="modal-title text-center" id="myModalLabel">Register New Product</h4>
+                            </div>
+                            <div class="modal-body">
+                            	<div class="col-md-6 pull-left">
+                            		<label>Invoice Number</label>
+                            		<input type="text" class="form-control" name="invoice" value="<?php echo  $_SESSION['item_invoice'];?>" placeholder="Enter Invoice No" style="width:95%">
+                            	</div>
+                            	<div class="col-md-6 pull-right">
+                            		<label>Date</label>
+                            		<input type="text" class="form-control" name="invoice_cost" value="<?php echo date("Y-m-d");?>" placeholder="Enter Invoice No">
+                            	</div>
+                            	<div class="clearfix"></div>
+                            	
+                            	<div class="col-md-12">
+                            		<label>Category</label>
+                            		<select class="form-select" name="item_category">
+                            			<?php
+                            				
+                            				//if item category have been searched
+                            				if(isset($_SESSION['item_category'])){
+                    					?>
+                    						<option><?php echo $_SESSION['item_category'];?></option>
+                    					<?php
+                            				}
+                            			
+                            				//connecting to database
+										    	$connecting_object = new MysqlConnect();
+												$db = $connecting_object->connect();
+												if($db === false){
+										
+													die("ERROR: Could not connect. " . mysqli_connect_error());
+											
+												}
+											$sql_category = "select * from stock_category ORDER BY category_name ASC";
+										
+											if($result_category = mysqli_query($db, $sql_category)){
+										
+												if(mysqli_num_rows($result_category)){
+												
+													while($row_category = mysqli_fetch_array($result_category)){
+													
+														$selected_category = $row_category['category_name'];
+                            			?>
+                            			<option><?php echo $selected_category;?></option>
+                            			<?php
+                            			
+                            						}
+                            					}
+                            				}
+                            				mysqli_close($db);
+                            			?>
+                            		</select>
+                            	</div>
+                            	<div class="clearfix"></div>
+
+								<div class="col-md-12">
+									<label>Item Name</label>
+									<input type="text" class="form-control" name="item_name" placeholder="Enter Name" required="required">
+								</div>
+								<div class="clearfix"></div>
+								
+								<div class="col-md-6 pull-left">
+									<label>Items Quantity </label>
+									<input type="text" class="form-control" name="item_quantity_reminder" placeholder=" Enter Reminder" required="required" onkeyup="format_money_input(this);" style="width:95%">
+								</div>
+								<div class="col-md-6 pull-right">
+									<label>Cost Price/ purchase Price</label>
+									<input type="text" class="form-control" name="item_cost_price" placeholder=" Cost price" required="required" onkeyup="format_money_input(this)">
+								</div>	
+								<div class="clearfix"></div>	
+								
+								<div class="col-md-6 pull-left">
+									<label>Selling Price</label>
+									<input type="text" class="form-control" name="item_price" placeholder=" Enter Price" required="required" onkeyup="format_money_input(this)" style="width:95%">
+								</div>									
+								<div class="col-md-6 pull-right">
+									<label>Expiry Date</label>
+									<input type="text" class="form-control" name="expiry_date" placeholder="YYYY-MM-DD" onkeyup="format_date(this);" required="required">
+								</div>
+								<div class="clearfix"></div>
+								
+								<div class="col-md-12">
+									<label>Product Barcode</label>
+									<input type="text" class="form-control" name="item_barcode" placeholder="Scann/Type Product Barcode" onkeyup="format_date(this);" required="required">
+								</div>
+								<div class="clearfix"></div>								
+	                                
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-default" data-bs-dismiss="modal">Close</button>
+                                <button type="submit" class="btn btn-primary" name="save_item">Save Item</button>
+                            </div>
+                            <?php
+                            	
+                            	if(isset($_POST['save_item'])){
+                            	
+                            		if($_SESSION['read_barcode_session'] != "none"){
+                            			include("includes/add-new-stock.php");
+                            			//include("php-classes/add-new-stock-in-store.php");
+                            		}else{
+                            			$adding_item_status = "barcode_none";
+                            		}
+                            	}
+                            ?>
+                    	</form>
+                    </div>
+                </div>
+            </div>
+			<!-- end of modal-->
+			
+		
+		<div class="card mb-3">
+			<div class="card-body">
+				<h1 class="page-header text-center">MANAGE STOCK</h1>
+				<hr class="mb-4" />
+				<table style="width:100%;">
+					<tbody>
+						<tr>
+							<th>
+								<div class="btn-group-sm text-lg-start col-12">
+									<input type="text" placeholder="Filter Item" id="filterTableInput" class="form-control" style="height:30px; width:60%">
+								</div>
+							</th>
+							<th>
+								<form method="post">
+	                				<div class="form-group input-group col-md-5 form-inline pull-right">
+			                            <input type="text" id="read_category" name="search_category" class="form-control" placeholder="Search product by category">
+			                            <span class="input-group-btn form-inline">
+			                                <button class="btn btn-success" type="submit" name="search_item_category"><i class="fa fa-search"></i></button>
+			                            </span>
+			                        </div>
+			                        <?php
+			                        	
+			                        	if(isset($_POST['search_item_category'])){
+			                        		//connecting to database
+												$connecting_object = new MysqlConnect();
+												$db = $connecting_object->connect();
+												if($db === false){
+											
+													die("ERROR: Could not connect. " . mysqli_connect_error());
+											
+												}
+	
+			                        		$searching_for = mysqli_real_escape_string($db,$_POST['search_category']);
+			                        		
+			                        		$_SESSION['item_category'] = $searching_for;
+			                        		
+			                        		$_SESSION['msqli_query'] = "SELECT * FROM stock WHERE item_category = '$searching_for' ORDER BY item_count DESC LIMIT 200";
+			                        								                        		
+			                        		mysqli_close($db);
+			                        	}
+			                        ?>
+	                			</form>
+	
+							</th>
+							<th>
+								<div class="btn-group-sm text-lg-end col-12" style="float:right;">	
+									<button type="button" class="btn btn-sm btn-info" onclick="load_modal_alert('#myModal');">
+										<i class="fa fa-pen-fancy"></i> Register Product
+									</button>		                                        
+					                <button type="button" name="print_button" class="btn btn-sm btn-info" onclick="printDiv('print-me');">
+					                    Print <i class="fa fa-print"></i>
+					                </button>
+					                
+					                <button type="button" class="btn btn-success btn-sm dropdown-toggle" onclick="tableToExcel('dataTables-example', 'Sales Report');">
+					                    <i class="fa fa-file-excel"></i> EXCEL
+					                </button>
+					            </div>
+							</th>
+						</tr>
+					</tbody>
+				</table>
+
+				<!-- modals and notification-->
+					
+					<!-- displaying the message if item is registered-->
+            		<?php
+            			if($adding_item_status == "true"){
+                			?>
+                				<div class="alert alert-success alert-dismissible fade in" role="alert">
+			              		    <button type="button" class="close" data-dismiss="alert">&times;</button><span></span>			              		    
+			              			<strong><i class="glyphicon glyphicon-ok"></i> Item is added successefully</strong>.
+			              	    </div>
+                			<?php
+                			
+            			}else if($adding_item_status == "false"){
+                			?>
+                				<div class="alert alert-danger alert-dismissible fade in" role="alert">
+			              		    <button type="button" class="close" data-dismiss="alert">&times;</button>
+			              			<strong><i class="fa fa-warning"></i> Error!! Item cannot be added</strong>.
+			              	    </div>
+                			<?php
+                			
+            			}else if($adding_item_status == "false_num"){
+                			?>
+                				<div class="alert alert-danger alert-dismissible fade in" role="alert">
+			              		    <button type="button" class="close" data-dismiss="alert">&times;</button>
+			              			<strong><i class="fa fa-warning"></i> Error!! you have invalid value to one of the fields</strong>.
+			              	    </div>
+                			<?php
+                			
+            			}else if($adding_item_status == "barcode_none"){
+                			?>
+                				<div class="alert alert-warning alert-dismissible fade in" role="alert">
+			              		    <button type="button" class="close" data-dismiss="alert">&times;</button>
+			              			<strong><i class="fa fa-warning"></i> Please scan barcode first</strong>.
+			              	    </div>
+                			<?php
+            			}
+
+
+            		?>
+					<!--stock panel-->
+								
+			</div>
+			<div class="card-arrow">
+				<div class="card-arrow-top-left">
+				</div>
+				<div class="card-arrow-top-right">
+				</div>
+				<div class="card-arrow-bottom-left">
+				</div>
+				<div class="card-arrow-bottom-right">
+				</div>
+			</div>
+		</div>
+		<div class="clearfix"></div>
+		<div class=" " id="print-me">
+	
+			<table class="table table-hover table-condensed" id="dataTables-example">
+            	<thead>
+            		<tr class="bg-primary" data-bs-toggle="modal" data-bs-target="#myModal">
+            			<th>Item Name</th>
+            			<th>Category</th>
+            			<th class="text-center">Total</th>
+            			<th class="text-center">Cost Price</th>
+            			<th class="text-center">Selling Price</th>
+            			<th class="text-center">Barcode</th>
+            			<th class="text-center">Action</th>
+            		</tr>
+            	</thead>
+            	<tbody>
+            		<?php
+            			//connecting to database
+					    	$connecting_object = new MysqlConnect();
+							$db = $connecting_object->connect();
+							if($db === false){
+					
+								die("ERROR: Could not connect. " . mysqli_connect_error());
+						
+							}
+						$sql = $_SESSION['msqli_query'];
+						
+						$count = 0;
+					
+						if($result = mysqli_query($db, $sql)){
+					
+							if(mysqli_num_rows($result)){
+							
+								while($row = mysqli_fetch_array($result)){
+									$selected_item_category = $row['item_category'];		
+									$selected_item_name = $row['item_name'];
+									$selected_item_package_quantity = $row['item_package_quantity'];
+									$selected_item_quantity_per_package = $row['item_quantity_per_package'];
+									$selected_item_quantity_reminder = $row['item_quantity_reminder'];
+									$selected_item_available = $row['item_available'];
+									$selected_item_available_previous = $row['item_available_previous'];
+									$selected_item_item_sales_cout = $row['item_sales_cout'];
+									$selected_item_price = $row['item_price'];
+									$selected_item_sales_price = $row['item_sales_price'];
+									$selected_item_previous_selling_price = $row['item_previous_selling_price'];
+									$selected_item_price_predicted = $row['item_price_predicted'];
+									$selected_item_stock_price = $row['item_stock_price'];
+									$selected_item_cost_price = $row['item_cost_price'];
+									$selected_item_unit_cost_price = $row['item_unit_cost_price'];
+									$selected_item_previous_cost_price = $row['item_previous_cost_price'];
+									$selected_item_previous_unit_cost_price = $row['item_previous_unit_cost_price'];
+									$selected_item_barcode = $row['item_barcode'];
+									$selected_item_recorder = $row['item_recorder'];
+									$selected_item_reg_date = $row['item_reg_date'];
+									$selected_item_expiry_date = $row['item_expiry_date'];
+									$selected_item_status = $row['item_status']; 
+									$selected_item_tax = $row['item_tax'];
+									$selected_item_count = $row['item_count'];
+									
+									//initialising merged item value
+									$selected_bonded_item = 0;
+									$selected_sub_barcode = "none";
+									$selected_sub_count = 0;
+									
+									$btn_color = "btn btn-success";
+									$btn_icon = "glyphicon glyphicon-ok";
+									
+									if($selected_item_status == "Deleted"){
+										$btn_color = "btn btn-danger";
+										$btn_icon = "glyphicon glyphicon-remove";	
+									}
+									
+									//selecting recording user
+									if($db === false){
+
+										die("ERROR: Could not connect. " . mysqli_connect_error());
+								
+									}
+									$sql_recorder = "select * from users where user_count = '$selected_item_recorder'";
+									
+									if($result_recorder = mysqli_query($db, $sql_recorder)){
+								
+										if(mysqli_num_rows($result_recorder) > 0){
+										
+											if($row_recorder = mysqli_fetch_array($result_recorder)){
+												 		
+												$recorder_user_name = $row_recorder['name'];
+												$recorder_user_surname = $row_recorder['surname'];
+											}
+										}
+									}
+									
+									//selecting the merged item
+										//merging status variable
+										$merging_tatus_availble = "no";
+									if($db === false){
+										die("ERROR: Could not connect. " . mysqli_connect_error());
+									}
+									$sql_bonded = "select * from stock_merge where main_barcode = '$selected_item_barcode'";
+									
+									if($result_bonded = mysqli_query($db, $sql_bonded)){
+								
+										if(mysqli_num_rows($result_bonded) > 0){
+										
+											if($row_bonded = mysqli_fetch_array($result_bonded)){
+												 
+												$selected_main_barcode = $row_bonded['main_barcode'];
+												$selected_sub_barcode = $row_bonded['sub_barcode'];
+												$selected_sub_count = $row_bonded['sub_count'];
+												$selected_merge_count = $row_bonded['merge_count'];
+												
+												//selecting the merged item
+												if($db === false){
+													die("ERROR: Could not connect. " . mysqli_connect_error());
+												}
+												$sql_bonded_item = "select * from stock where item_barcode = '$selected_sub_barcode'";
+												
+												if($result_bonded_item = mysqli_query($db, $sql_bonded_item)){
+											
+													if(mysqli_num_rows($result_bonded_item) > 0){
+													
+														if($row_bonded_item = mysqli_fetch_array($result_bonded_item)){
+															
+															$selected_bonded_item = $row_bonded_item['item_available'];
+															$selected_item_available = $selected_item_available + ($selected_bonded_item * $selected_sub_count);
+															$merging_tatus_availble = "yes";
+														}
+													}
+												}//end of merged item
+
+											}
+										}
+									}
+									
+									//calculating prifit $selected_item_cost_price, $selected_item_price
+									$entered_total_item_was = ($selected_item_package_quantity * $selected_item_quantity_per_package) + $selected_item_quantity_reminder;
+									
+									if($entered_total_item_was == 0){
+										$item_profit_single = 0;
+										$item_cost_price_per_single = 0;
+									}else if($entered_total_item_was != 0){
+										$item_profit_single = $selected_item_price - ($selected_item_cost_price / $entered_total_item_was);
+										$item_cost_price_per_single = $selected_item_cost_price / $entered_total_item_was;
+									}
+									
+									$item_profit_total = ($selected_item_price * $entered_total_item_was) - $selected_item_cost_price;
+									
+									$count = $count + 1;
+            		?>	                            	
+            		<tr>
+            			<td><?php echo $selected_item_name;?></td>
+            			<td class="bg-info"> <?php echo $selected_item_category;?></td>            			
+            			<td><span class="pull-right"><?php echo number_format($selected_item_available,1);?></span></td>
+            			<td>M<span class="pull-right"><?php echo number_format($selected_item_cost_price,2);?></span></td>
+            			<td>M<span class="pull-right"><?php echo number_format($selected_item_price,2);?></span></td>
+		            	<td><span class="pull-right"><?php echo $selected_item_barcode;?></span></td>
+		            	<td>    
+		            		<div class="form-inline pull-right">
+            					<button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#myModalDelete<?php echo $selected_item_count;?>"><i class="fa fa-trash-o"></i> </button> 
+            					<button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#myModalEdit<?php echo $selected_item_count;?>"><i class="fa fa-edit"></i> </button>
+            					<button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#myModal_add_prodyct<?php echo $selected_item_count;?>"><i class="fa fa-plus"></i> </button>
+            					<!--button class="btn btn-sm btn-default" data-toggle="modal" data-target="#myModal_view_prodyct<?php echo $selected_item_count;?>"><i class="fa fa-bars"></i> </button-->
+            					<button class="btn btn-sm btn-default active" data-bs-toggle="modal" data-bs-target="#myModal_sales<?php echo $selected_item_count;?>"><i class="fa fa-tags"></i> </button>
+            				</div>
+        				
+            				<!--div style="margin:5px;" class="btn-group">
+							  <button data-toggle="dropdown" class="btn btn-xs btn-default dropdown-toggle">Choose Action <span class="caret"></span></button>
+							  <ul class="dropdown-menu">
+								<li><a href="#" data-toggle="modal" data-target="#myModalDelete<?php echo $selected_item_count;?>"><i class="fa fa-trash-o text-danger"></i> Delete</a></li>
+								<li><a href="#" data-toggle="modal" data-target="#myModalEdit<?php echo $selected_item_count;?>"><i class="fa fa-edit text-primary"></i> Edit</a></li>
+								<li><a href="#" data-toggle="modal" data-target="#myModal_add_prodyct<?php echo $selected_item_count;?>"><i class="fa fa-plus text-success"></i> Add</a></li>
+								<li><a href="#" data-toggle="modal" data-target="#myModal_sales<?php echo $selected_item_count;?>"><i class="fa fa-tag text-warning"></i> Sale</a></li>
+								<li><a href="#" data-toggle="modal" data-target="#myModal_view_prodyct<?php echo $selected_item_count;?>"><i class="fa fa-eye"></i> View</a></li>
+								<li class="divider"></li>
+								<li><a href="#">Back</a></li>
+							  </ul>
+							</div-->
+            			</td>
+            		</tr>
+            		
+            		<!-- sale modal-->
+		            	<div class="modal fade" id="myModal_sales<?php echo $selected_item_count;?>" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+		                    <br>
+		                    <br>
+		                    <div class="modal-dialog">
+		                        <div class="modal-content">
+		                        	<form method="post">
+		                        		<div class="modal-header">
+			                                <h4 class="modal-title" id="myModalLabel"><i class="fa fa-tags"></i> Sale For Item "<?php echo $selected_item_name;?>"</h4>
+			                            </div>
+			                            <div class="modal-body">
+											<label>Number Of Items</label>
+											<input type="text" class="form-control" name="item_available_sales" required="required" placeholder="1" onkeyup="format_money_input(this);">
+											<label>Sale Price</label>
+											<input type="text" class="form-control" name="sale_item_price" required="required" placeholder="2,000 not M2,000" onkeyup="format_money_input(this);">
+			                            	<label>Sales Closing Date</label>
+			                            	<input type="text" class="form-control" name="item_sales_end_date" required="required" placeholder="YYYY-MM-DD" onkeyup="format_date(this);">
+			                            </div>
+			                            <div class="modal-footer">
+			                                <button type="button" class="btn btn-sm btn-outline-default" data-bs-dismiss="modal">Close</button>
+			                                <button type="submit" class="btn btn-sm btn-outline-primary" name="sale_stock<?php echo $selected_item_count;?>">Proceed</button>
+			                            </div>
+			                            <?php
+			                            	
+			                            	if(isset($_POST['sale_stock'.$selected_item_count])){
+			                            	
+			                            		//taking values from form
+			                            		$item_available_sales = $_POST['item_available_sales'];
+			                            			$item_available_sales = str_ireplace(",", "", $item_available_sales);
+			                            		$sale_item_price = $_POST['sale_item_price'];
+			                            			$sale_item_price = str_ireplace(",", "", $sale_item_price);
+			                            		$item_sales_end_date = $_POST['item_sales_end_date'];
+			                            		
+												if($selected_item_available < $item_available_sales){
+													$sale_item_status = "max";
+												}else{									
+													// Attempt update query execution
+													//$sql="UPDATE stock SET item_available = item_available - '$item_available_sales', item_available_sales = '$item_available_sales', item_sales_price = '$sale_item_price', item_sales_end_date = '$item_sales_end_date' WHERE item_count = '$selected_item_count'";
+													$sql="UPDATE stock SET item_available_sales = '$item_available_sales', item_sales_price = '$sale_item_price', item_sales_end_date = '$item_sales_end_date' WHERE item_count = '$selected_item_count'";
+													
+													if(mysqli_query($db, $sql)){
+														
+														// successefull message alert
+														$sale_item_status = "true";
+																																															
+													}else{
+														//error message
+														echo "Error: " . $sql . "<br>" . mysqli_error($db);
+														$sale_item_status = "false";
+													}
+												}
+
+			                            	}
+			                            ?>
+		                        	</form>
+		                        </div>
+		                    </div>
+		                </div>
+		                <!-- end of modal-->
+		
+            		<?php	
+            		    		
+								}
+            				}
+            			}
+            			mysqli_close($db);
+            		?>
+            	</tbody>
+            </table>
+			
+		</div>
+	</div>
+	<a class="btn-scroll-top fade" data-toggle="scroll-to-top" href="#">
+	<i class="fa fa-arrow-up"></i></a>
+	</div>
+	<!--jquery js for outo-complete search-->
+	<?php
+	   //include('session.php');
+		
+		//connecting to database
+			$connecting_object = new MysqlConnect();
+			$db = $connecting_object->connect();
+			if($db === false){
+		
+				die("ERROR: Could not connect. " . mysqli_connect_error());
+		
+			}
+			
+		$sql = "select * from stock";
+	
+		if($result = mysqli_query($db, $sql)){
+	
+			if(mysqli_num_rows($result) > 0){
+			
+				while($row = mysqli_fetch_array($result)){
+					
+					$selected_item_category = $row['item_category'];
+					$selected_item_name = $row['item_name'];
+					$selected_item_barcode = $row['item_barcode'];
+					
+					$item_array[] = $selected_item_name;
+					$item_array[] = $selected_item_category;
+					$item_array[] = $selected_item_barcode;
+					//echo json_encode($item_array);
+				}
+			}
+		}
+		
+		$sql = "SELECT * FROM stock_category ";
+		
+		$count =0;
+	
+		if($result = mysqli_query($db, $sql)){
+	
+			if(mysqli_num_rows($result) > 0){
+			
+				while($row = mysqli_fetch_array($result)){
+					
+					$selected_item_category = $row['category_name'];
+					
+					$item_category_array[] = $selected_item_category;
+					//echo json_encode($item_array);
+				}
+			}
+		}
+
+		mysqli_close($db);
+	        	   
+	?>
+	<!-- item search outo complete search-->
+        <script src="assets/js/jquery-ui.js"></script>
+        <script type="text/javascript">
+			/*var availableTags = <?php echo json_encode($item_array);?>;
+			$( "#read_category" ).autocomplete({
+				source: availableTags
+			});*/
+			
+			
+		$("#read_category").autocomplete({ 
+		    source: function(request, response) {
+		        var results = $.ui.autocomplete.filter(<?php echo json_encode($item_category_array);?>, request.term);        
+		        response(results.slice(0, 10));
+		    }
+		});
+		</script>
+
+
+	<script type="text/javascript">
+
+			$(document).ready(function(){
+			  $("#filterTableInput").on("keyup", function() {
+			    var value = $(this).val().toLowerCase();
+			    $("#dataTables-example tbody tr").filter(function() {
+			      $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+			    });
+			  });
+			});
+
+			if(window.history.replaceState){
+        		window.history.replaceState(null, null, window.location.href);
+        	}
+        	
+        	 //new export to excel
+		        var tableToExcel = (function () {
+	            var uri = 'data:application/vnd.ms-excel;base64,'
+	                , template = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>{worksheet}</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body><table>{table}</table></body></html>'
+	                , base64 = function (s) { return window.btoa(unescape(encodeURIComponent(s))) }
+	                , format = function (s, c) { return s.replace(/{(\w+)}/g, function (m, p) { return c[p]; }) }
+	            return function (table, name) {
+	                if (!table.nodeType) table = document.getElementById(table)
+	                var ctx = { worksheet: name || 'Worksheet', table: table.innerHTML }
+	                window.location.href = uri + base64(format(template, ctx))
+	            }
+	        })()
+	</script>
+	
+	
+	<!-- jQuery -->
+        <script src="assets/js/jquery.min.js"></script>
+
+	<script type="text/javascript">
+		if(window.history.replaceState){
+    		window.history.replaceState(null, null, window.location.href);
+    	}
+	</script>
+	
+	<script type="text/javascript" src="./cleave.js-master/test/browser/credit-card.js"></script>
+	<script type="text/javascript" src="./cleave.js-master/test/browser/phone.js"></script>
+	<script type="text/javascript" src="./cleave.js-master/test/browser/date.js"></script>
+	<script type="text/javascript" src="./cleave.js-master/test/browser/time.js"></script>
+	<script type="text/javascript" src="./cleave.js-master/test/browser/numeral.js"></script>
+	<script type="text/javascript" src="./cleave.js-master/test/browser/numeral_2.js"></script>
+	<script type="text/javascript" src="./cleave.js-master/test/browser/custom.js"></script>
+	
+	<script>
+	    mocha.run();
+	</script>
+
+
+	<script data-cfasync="false" src="../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+	<script src="assets/js/vendor.min.js" type="0abe6bce9ce781ebaf92e0cd-text/javascript"></script>
+	<script src="assets/js/app.min.js" type="0abe6bce9ce781ebaf92e0cd-text/javascript"></script>
+	<script src="assets/plugins/@highlightjs/cdn-assets/highlight.min.js" type="0abe6bce9ce781ebaf92e0cd-text/javascript"></script>
+	<script src="assets/js/demo/highlightjs.demo.js" type="0abe6bce9ce781ebaf92e0cd-text/javascript"></script>
+	<script type="0abe6bce9ce781ebaf92e0cd-text/javascript">
+		  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+		  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+		  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+		  })(window,document,'script','../../www.google-analytics.com/analytics.js','ga');
+	
+		  ga('create', 'UA-53034621-1', 'auto');
+		  ga('send', 'pageview');
+	
+		</script>
+	<script data-cf-settings="0abe6bce9ce781ebaf92e0cd-|49" defer src="../cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js"></script>
+
+</body>
+<!-- Mirrored from seantheme.com/hud/layout_collapsed_sidebar.html by HTTrack Website Copier/3.x [XR&CO'2014], Fri, 02 Dec 2022 11:17:36 GMT -->
+
+</html>
