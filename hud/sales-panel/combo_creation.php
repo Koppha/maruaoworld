@@ -1,6 +1,11 @@
 <?php
 	//include("includes/session.php");
 	include("includes/user.php");
+
+	if($user_role != "Admin"){
+		header("location:pos_sales_panel.php");
+		exit();
+	}
 	
 	$_SESSION['focus_on_scan_item'] = "autofocus='autofocus'";
 	$_SESSION['focus_on_item_qty'] = "";

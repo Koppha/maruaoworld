@@ -1,5 +1,10 @@
 <?php
 	include("includes/user.php");
+
+	if($user_role != "Admin"){
+		header("location:pos_sales_panel.php");
+		exit();
+	}
 	
 	//sql status alers variables
 	$adding_item_status = "none";

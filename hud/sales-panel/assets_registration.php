@@ -1,5 +1,10 @@
 <?php
 	include("includes/user.php");
+
+	if($user_role != "Admin"){
+		header("location:pos_sales_panel.php");
+		exit();
+	}
 	
 	//clerck register status
 	$clerck_reg_status = "none";
@@ -394,7 +399,7 @@
 	        	?>
 	        		<tr>
 	        			<td><?php echo $count;//." ".$total_years;t;?></td>
-	        			<td><?php echo $asset_name;?></td>
+	        			<td><?php echo htmlspecialchars($asset_name);?></td>
 	        			<td><?php echo $asset_category;?></td>
 	        			<td class="text-right"><span class="pull-right"><?php echo number_format($asset_cost,2);?></span></td>
 	        			<td><b><?php echo $asset_depr_or_Apr;?></b> value</td>
@@ -416,10 +421,10 @@
 		                        <div class="modal-content">
 		                        	<form method="post">
 		                        		<div class="modal-header">
-			                                <h4 class="modal-title" id="myModalLabel"><i class="fa fa-eye"></i> View Asset Desc "<?php echo  $asset_name;?>"</h4>
+			                                <h4 class="modal-title" id="myModalLabel"><i class="fa fa-eye"></i> View Asset Desc "<?php echo  htmlspecialchars($asset_name);?>"</h4>
 			                            </div>
 			                            <div class="modal-body">
-											<label><?php echo $asset_description?></label>
+											<label><?php echo htmlspecialchars($asset_description)?></label>
 			                            </div>
 			                            <div class="modal-footer">
 			                                <button type="button" class="btn btn-outline-default" data-bs-dismiss="modal">Close</button>
@@ -438,7 +443,7 @@
 		                        <div class="modal-content">
 		                        	<form method="post">
 		                        		<div class="modal-header">
-			                                <h4 class="modal-title" id="myModalLabel"><i class="fa fa-trash-o"></i> Deleting Asset "<?php echo  $asset_name;?>"</h4>
+			                                <h4 class="modal-title" id="myModalLabel"><i class="fa fa-trash-o"></i> Deleting Asset "<?php echo  htmlspecialchars($asset_name);?>"</h4>
 			                            </div>
 			                            <div class="modal-body">
 											<label>Do you want to delete this asset?</label>

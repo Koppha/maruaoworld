@@ -182,7 +182,7 @@
 
 								} else {
 
-									echo "Error: " . $sql . "<br>" . mysqli_error($MySQLiconn);
+									echo "Error: " . $sql . "<br>" . mysqli_error($db);
 									// unsuccessefull message alert
 									$add_to_card_status = "false";
 								}
@@ -195,7 +195,7 @@
 					}//end of checking whether item is active or not
 																
 				}else{
-					echo "Error: " . $sql . "<br>" . mysqli_error($MySQLiconn);													
+					echo "Error: " . $sql . "<br>" . mysqli_error($db);													
 					$add_to_card_status = "error!";
 				}
 			}else{

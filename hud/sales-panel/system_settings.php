@@ -1,5 +1,10 @@
 <?php
 	include("includes/user.php");
+
+	if($user_role != "Admin"){
+		header("location:pos_sales_panel.php");
+		exit();
+	}
 			
 	if(isset($_POST['bussiness_change'])){
 		//connecting to database

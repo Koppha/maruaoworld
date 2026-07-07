@@ -1,5 +1,10 @@
 <?php
 	include("includes/user.php");
+
+	if($user_role != "Admin"){
+		header("location:pos_sales_panel.php");
+		exit();
+	}
 	
 	//clerck register status
 	$clerck_reg_status = "none";

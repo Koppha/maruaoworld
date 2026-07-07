@@ -185,7 +185,25 @@
 	                       			<input type="password" name="new_password_2" class="form-control input-sm" required="required">
 	                       			<br>
 	                       			<button type="submit" name="password_change" class="btn btn-sm btn-primary active">SAVE</button>
-	                       		</form>            
+	                       			<?php include("includes/change_password.php");?>
+	                       		</form>
+	                       		<?php if($password_status == "success"){ ?>
+	                       			<div class="alert alert-success alert-dismissible fade show p-3 mt-2" role="alert">
+	                       				<strong>Password changed successfully.</strong>
+	                       			</div>
+	                       		<?php }else if($password_status == "old-not-match"){ ?>
+	                       			<div class="alert alert-danger alert-dismissible fade show p-3 mt-2" role="alert">
+	                       				<strong>Current password is incorrect.</strong>
+	                       			</div>
+	                       		<?php }else if($password_status == "new-not-match"){ ?>
+	                       			<div class="alert alert-danger alert-dismissible fade show p-3 mt-2" role="alert">
+	                       				<strong>New passwords do not match.</strong>
+	                       			</div>
+	                       		<?php }else if($password_status == "not-success"){ ?>
+	                       			<div class="alert alert-danger alert-dismissible fade show p-3 mt-2" role="alert">
+	                       				<strong>Could not update password. Please try again.</strong>
+	                       			</div>
+	                       		<?php } ?>
 	                        </div>
 	                    </div>
 

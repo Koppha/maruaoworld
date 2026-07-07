@@ -1,5 +1,10 @@
 <?php
 	include("includes/user.php");
+
+	if($user_role != "Admin"){
+		header("location:pos_sales_panel.php");
+		exit();
+	}
 	
 	//clerck register status
 	$clerck_reg_status = "none";
@@ -21,7 +26,7 @@
 		$reg_clerck_name = mysqli_real_escape_string($db,$_POST['clerck_name']);
 		$reg_clerck_surname = mysqli_real_escape_string($db,$_POST['clerck_surname']);
 		$reg_clerck_email = mysqli_real_escape_string($db,$_POST['clerck_email']);
-		$reg_clerck_password = "1111";
+		$reg_clerck_password = password_hash("1111", PASSWORD_DEFAULT);
 		$reg_clerck_role = mysqli_real_escape_string($db,$_POST['clerck_role']);
 		$reg_clerck_reg_date = date('Y-m-d',strtotime('+0 days'));
 		$reg_clerck_status = "Active";
@@ -267,9 +272,9 @@
 	        	?>
 	        		<tr>
 	        			<td><?php echo $count;?></td>
-	        			<td><?php echo $selected_user_name." ".$selected_user_surname;?></td>
-	        			<td><?php echo $selected_user_email_address;?></td>
-	        			<td><?php echo $selected_user_role;?></td>
+	        			<td><?php echo htmlspecialchars($selected_user_name." ".$selected_user_surname);?></td>
+	        			<td><?php echo htmlspecialchars($selected_user_email_address);?></td>
+	        			<td><?php echo htmlspecialchars($selected_user_role);?></td>
 	        			<td><?php echo $selected_user_reg_date;?></td>
 		            	<td><?php echo $selected_user_last_login?></td>
 	        			<td><?php echo $selected_user_status;?></td>
@@ -294,7 +299,7 @@
 			                            <div class="modal-body">
 											<label>Do you want to delete this Clerck?</label>
 											<br>
-											<span class="btn btn-default btn-sm"><?php echo $selected_user_name." ".$selected_user_surname;?></span>
+											<span class="btn btn-default btn-sm"><?php echo htmlspecialchars($selected_user_name." ".$selected_user_surname);?></span>
 			                            </div>
 			                            <div class="modal-footer">
 			                                <button type="button" class="btn btn-sm btn-outline-default" data-bs-dismiss="modal">Close</button>
@@ -341,7 +346,7 @@
 			                            <div class="modal-body">
 											<label>Do you want to re-activate this Clerck?</label>
 											<br>
-											<span class="btn btn-default btn-sm"><?php echo $selected_user_name." ".$selected_user_surname;?></span>
+											<span class="btn btn-default btn-sm"><?php echo htmlspecialchars($selected_user_name." ".$selected_user_surname);?></span>
 			                            </div>
 			                            <div class="modal-footer">
 			                                <button type="button" class="btn btn-sm btn-outline-default" data-bs-dismiss="modal">Close</button>
@@ -391,15 +396,15 @@
 			                            <div class="modal-body">
 											<label>Do you want to edit this clerck? </label>
 											<br>
-											<span class="btn btn-default btn-sm pull-right"><?php echo $selected_user_name." ".$selected_user_surname;?></span>
+											<span class="btn btn-default btn-sm pull-right"><?php echo htmlspecialchars($selected_user_name." ".$selected_user_surname);?></span>
 											<br>
 											<label>Clerck Name</label>
-											<input type="text" class="form-control" value="<?php echo $selected_user_name;?>" name="update_clerck_name" placeholder="Enter Name" required="required">
+											<input type="text" class="form-control" value="<?php echo htmlspecialchars($selected_user_name);?>" name="update_clerck_name" placeholder="Enter Name" required="required">
 											<label>Clerck Surname</label>
-											<input type="text" class="form-control" value="<?php echo $selected_user_surname;?>" name="update_clerck_surname" placeholder="Enter Surname" required="required">
+											<input type="text" class="form-control" value="<?php echo htmlspecialchars($selected_user_surname);?>" name="update_clerck_surname" placeholder="Enter Surname" required="required">
 											<label>Clerck Role</label>
 											<select class=" form-select" name="update_clerck_role">
-												<option value="<?php echo $selected_user_role;?>"><?php echo $selected_user_role;?> ['Current Role']</option>
+												<option value="<?php echo htmlspecialchars($selected_user_role);?>"><?php echo htmlspecialchars($selected_user_role);?> ['Current Role']</option>
 												<option value="Clerck">Clerck</option>
 												<option value="Admin">Admin</option>
 											</select>
@@ -459,7 +464,7 @@
 						}else if($activating_status == "false"){
 							?>
 								<div class="alert alert-danger alert-dismissible fade show p-3" role="alert">
-			              			<strong><i class="fa fa-warning"></i> User Re-activated successefully</strong>.
+			              			<strong><i class="fa fa-warning"></i> User Re-activation Failed</strong>.
 			              	    </div>
 			              	    <meta http-equiv="refresh" content="2; url='system_users.php'">
 	

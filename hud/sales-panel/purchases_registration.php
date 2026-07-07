@@ -1,5 +1,10 @@
 <?php
 	include("includes/user.php");
+
+	if($user_role != "Admin"){
+		header("location:pos_sales_panel.php");
+		exit();
+	}
 	
 	//sql status alers variables
 	$adding_item_status = "none";
@@ -335,8 +340,8 @@
             		?>	                            	
             		<tr>
             			<td style="width: 56px"><?php echo $count;?></td>
-            			<td class="text-left"><?php echo $invoice_no;?></td>
-            			<td class="text-left"><?php echo $supplier;?></td>
+            			<td class="text-left"><?php echo htmlspecialchars($invoice_no);?></td>
+            			<td class="text-left"><?php echo htmlspecialchars($supplier);?></td>
             			<td class="text-left"><?php echo $invoice_date;?></td>
             			<td>M<span class="pull-right"><?php echo number_format($invoice_amount,2);?></span></td>
             			<td class="text-center hidde-me">
@@ -360,7 +365,7 @@
 				                                <h4 class="modal-title" id="myModalLabel"><i class="fa fa-trash-o"></i> Deleting Invoice</h4>
 				                            </div>
 				                            <div class="modal-body">
-				                            	<label>Need to delete <?php echo $invoice_no;?>?</label>
+				                            	<label>Need to delete <?php echo htmlspecialchars($invoice_no);?>?</label>
 				                            </div>
 				                            <div class="modal-footer">
 				                                <button class="btn btn-sm btn-outline-danger" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancel</button>
@@ -406,12 +411,12 @@
 				                            <div class="modal-body">
 				                            	<div class="col-md-12">
 				                            		<label>Invoice No</label>
-				                            		<input type="text" class="form-control" value="<?php echo $invoice_no;?>" name="invoice_no_edit" placeholder="Enter Invoice No" required="required">
+				                            		<input type="text" class="form-control" value="<?php echo htmlspecialchars($invoice_no);?>" name="invoice_no_edit" placeholder="Enter Invoice No" required="required">
 				                            	</div>
 				                            	<div class="clearfix"></div>
 				                            	<div class="col-md-12">
 				                            		<label>Supplier Name</label>
-				                            		<input type="text" class="form-control" value="<?php echo $supplier;?>" name="supplier_edit" placeholder="Supplier Name" required="required">
+				                            		<input type="text" class="form-control" value="<?php echo htmlspecialchars($supplier);?>" name="supplier_edit" placeholder="Supplier Name" required="required">
 				                            	</div>
 				                            	<div class="clearfix"></div>
 				                            	<div class="col-md-12">

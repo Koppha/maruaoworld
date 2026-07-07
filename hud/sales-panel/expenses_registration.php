@@ -1,5 +1,10 @@
 <?php
 	include("includes/user.php");
+
+	if($user_role != "Admin"){
+		header("location:pos_sales_panel.php");
+		exit();
+	}
 	
 	//sql status alers variables
 	$adding_item_status = "none";
@@ -321,7 +326,7 @@
             		?>	                            	
             		<tr>
             			<td style="width: 56px"><?php echo $count;?></td>
-            			<td class="text-left" style="width: 762px"><?php echo $expense_reason;?></td>
+            			<td class="text-left" style="width: 762px"><?php echo htmlspecialchars($expense_reason);?></td>
             			<td style="width: 386px">M<span class="pull-right"><?php echo number_format($expense_amount,2);?></span></td>
             			<td class="text-right hidde-me">
             				<div class="pull-right">
@@ -343,7 +348,7 @@
 				                                <h4 class="modal-title" id="myModalLabel"><i class="fa fa-trash-o"></i> Deleting Expense</h4>
 				                            </div>
 				                            <div class="modal-body">
-				                            	<label>Need to delete <?php echo $expense_reason;?> expense?</label>
+				                            	<label>Need to delete <?php echo htmlspecialchars($expense_reason);?> expense?</label>
 				                            </div>
 				                            <div class="modal-footer">
 				                                <button class="btn btn-sm btn-outline-danger" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancel</button>
@@ -385,7 +390,7 @@
 				                            <div class="modal-body">
 				                            	<div class="col-md-12">
 				                            		<label>Expense</label>
-				                            		<input type="text" class="form-control" value="<?php echo $expense_reason;?>" name="expense_reason_edit" placeholder="Enter Expense">
+				                            		<input type="text" class="form-control" value="<?php echo htmlspecialchars($expense_reason);?>" name="expense_reason_edit" placeholder="Enter Expense">
 				                            	</div>
 				                            	<div class="clearfix"></div>
 				                            	

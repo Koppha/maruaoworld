@@ -428,7 +428,7 @@
 					                            	?>
 		                                			<tr>
 		                                				<td>
-		                                					<?php echo $shopping_card_item_name;?><br><?php echo $shopping_item_barcode;?> <b class='text-danger'>(X<?php echo $selected_item_available;?>)</b>
+		                                					<?php echo htmlspecialchars($shopping_card_item_name);?><br><?php echo $shopping_item_barcode;?> <b class='text-danger'>(X<?php echo $selected_item_available;?>)</b>
 		                                				</td>
 		                                				<td style="width:120px">
 		                                					<form method="post">
